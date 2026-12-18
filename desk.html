@@ -1,27 +1,130 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Portable Broadcast · Delivery QC</title>
 <style>
 *{box-sizing:border-box}body{background:#101419;color:#ecf2f7;font:14px/1.5 system-ui;margin:0 auto;padding:25px 4vw;max-width:1570px}header,nav,section{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header{border-bottom:1px solid #333e4c;padding-bottom:18px;justify-content:space-between}b.logo{font-size:20px;letter-spacing:-.8px}em,a{font-style:normal;color:#82e5ff}small{font:12px monospace;color:#a9bfce}button,a,select{color:#d9e7f4;font:600 13px system-ui;text-decoration:none;background:#1c2530;border:1px solid #3d4d60;border-radius:6px;padding:9px 13px;cursor:pointer}button:hover,a:hover,button.on{border-color:#82e5ff;color:#82e5ff}.cta{background:#92f2cc;color:#0b2722;border:none}.cta:hover{color:black;background:#aeffdf}button:disabled{opacity:.45}h1{font-size:clamp(24px,3vw,40px);letter-spacing:-1.2px;margin:14px 0 0;overflow-wrap:anywhere}p{color:#b1c1d1;white-space:pre-wrap}section{margin:20px 0}article{background:#181f27;border:1px solid #2c3540;border-radius:10px;flex:1;padding:15px;min-width:140px}strong{display:block;font:600 26px system-ui}article:last-child{flex:2}.FAIL{color:#ff8992}.PASS{color:#83eac2}.REVIEW{color:#ffca84}table{width:100%;text-align:left;border-collapse:collapse;min-width:775px}th{color:#8498ac;font:12px monospace;text-transform:uppercase}td,th{padding:12px 9px;border-bottom:1px solid #293441}tr:hover{background:#19242f}td:nth-child(1){font-weight:600}td:last-child{color:#a9bfce;max-width:230px}td a{padding:4px;color:#82e5ff;white-space:nowrap;font:12px monospace}td{max-width:200px;overflow-wrap:anywhere}nav{margin:12px 0}.scroll{overflow:auto}aside{padding:12px 18px;border-left:3px solid #ffca84;background:#1c2027;margin:18px 0}aside p{margin:4px 0}#task{cursor:grab;color:#92f2cc}#msg{font-weight:600;color:#ffd180}summary{cursor:pointer}footer{margin:18px 0}[hidden]{display:none!important}@media print{body,article,aside{background:white;color:#111}button,select{display:none}*{color:#111!important}.scroll{overflow:visible}table{min-width:0;font-size:10px}}
+dialog{max-width:min(830px,90vw);background:#141b23;color:#e9f5ff;border:1px solid #405365;border-radius:14px;padding:22px}dialog::backdrop{background:#04070bd9}dialog table{min-width:540px}dialog td:last-child{max-width:340px}input{background:#202c38;color:white;padding:9px;border:1px solid #405365;border-radius:6px}#consult{cursor:grab;color:#92f2cc}#advice{color:#92f2cc}#profile{max-width:240px}
+#restart{margin-left:auto;color:#92f2cc}body.quick #live{display:none}body.quick.advanced #live{display:flex}
+body.quick{max-width:1380px}body.quick footer{border-top:1px solid #31404d;padding-top:16px}
+body.quick #download{background:#92f2cc;color:#102526}
+#summary{font-weight:650;font-size:18px;margin:10px 0}
+@media(max-width:720px){body{padding:12px}strong{font-size:20px}article{padding:9px;min-width:120px}}
 </style>
-<header><b class=logo><em>◩</em> Portable Broadcast</b><small id=case></small><nav id=live hidden><select id=profile aria-label=Destination><option value=demo>Studio Test · Demo</option><option value=ine>INE TV · 2024</option><option value=televisa>Televisa HD</option><option value=rtc>RTC · 2016</option><option value=azteca>Azteca · 2013</option></select><button id=open>Open master</button><button id=demo>New demo</button></nav></header>
+<header><b class=logo><em style="display:inline-block;width:25px;height:20px;background:linear-gradient(90deg,#87efc1 30%,transparent 30% 36%,#80ceef 36% 66%,transparent 66% 72%,#9888ee 72%)"></em> Portable Broadcast</b><small id=case></small><a id=restart href="../start/index.html" hidden>＋ New check</a><button id=advanced hidden>Advanced</button><nav id=live hidden><button id=learn class=cta>Learn New Specification</button><select id=profile aria-label=Destination><option value=demo>Studio Test · Demo</option><option value=ine>INE TV · 2024</option><option value=televisa>Televisa HD</option><option value=rtc>RTC · 2016</option><option value=azteca>Azteca · 2013</option></select><button id=open>Open master</button><button id=demo>New demo</button></nav></header>
 <h1 id=name></h1><small id=source></small>
-<section id=kpis></section>
+<div id=summary></div><section id=kpis></section>
 <nav><button id=all class=on>All checks</button><button id=issues>Open issues</button><button id=fixed>Fixed</button><a href=checks.csv download>CSV ↓</a><a id=pdf target=_blank rel=noreferrer>Source PDF ↗</a><button onclick="window.print()">Print</button></nav>
-<aside><b class=REVIEW>HUMAN REVIEW REQUIRED</b><p id=note></p></aside>
+<aside><b class=REVIEW id=lead>HUMAN REVIEW REQUIRED</b><p id=solution></p><p id=note></p></aside>
 <nav><button id=task draggable=true>⠿ Drag to Perplexity Local</button><button class=cta id=patch hidden>Patch a copy &amp; verify</button><a hidden id=download download>Candidate MOV ↓</a></nav><div id=msg></div>
 <div class=scroll><table><thead><tr><th>Check</th><th>PDF requirement</th><th>Original</th><th>Candidate</th><th>Status</th><th>PDF</th><th>Action / next step</th></tr></thead><tbody id=body></tbody></table></div>
 <footer><b>Perplexity Local</b><p id=reason></p><small id=hash></small></footer>
+<dialog id=learnBox>
+<nav><b class=logo>Learn New Specification</b><button style="margin-left:auto" id=closeBox>Close</button></nav>
+<p>Choose a text PDF in English or Spanish. Your document stays on this workstation. Review each excerpt against the original before saving a destination.</p>
+<input type=file id=file accept=".pdf,application/pdf">
+<p id=readout class=REVIEW></p>
+<div id=editor hidden>
+<nav><a href="draft.pdf" target=_blank rel=noreferrer>Open original PDF ↗</a><button id=consult draggable=true>⠿ Drag to Perplexity Local</button></nav>
+<p id=advice></p>
+<label>Destination name <input id=titleBox maxlength=60></label>
+<div class=scroll><table><thead><tr><th>Check</th><th>Target</th><th>Source excerpt</th></tr></thead><tbody id=rules></tbody></table></div>
+<p>Only selected requirements are measured. Verify any unrecognized pages, exclusions and alternatives manually. Conflicts or skipped rules limit the profile to QC.</p>
+<label><input type=checkbox id=confirmBox> I checked these rules against the specification.</label>
+<nav><button class=cta id=approve disabled>Save profile &amp; scan current master</button></nav>
+</div></dialog>
 <script>
 let d=__DATA__,filter='all',busy=false
 const $=id=>document.getElementById(id),local=location.protocol==='http:',pdf=()=>local?'spec.pdf':'../../private/'+d.profile+'.pdf'
 function add(parent,tag,value,style=''){const n=document.createElement(tag);n.textContent=value;n.className=style;parent.append(n);return n}
+let draftId='',timer,selectors={}
+async function send(op,data){
+ const res=await fetch(op,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+ const out=await res.json();if(!res.ok)throw Error(out.error||'Request failed');return out
+}
+async function destinations(){
+ const list=await(await fetch('profiles')).json()
+ for(const [k,v] of Object.entries(list))if(!Array.from($('profile').options).some(o=>o.value===k))$('profile').add(new Option(v+' · '+k.slice(-5),k))
+ if(!$('profile').value)$('profile').value=d.profile
+}
+if(local)destinations().catch(()=>{$('msg').textContent='Could not load saved profiles.'})
+$('learn').onclick=()=>{$('file').value='';$('editor').hidden=true;$('readout').textContent='';$('learnBox').showModal()}
+$('closeBox').onclick=()=>$('learnBox').close()
+$('learnBox').onclose=()=>clearInterval(timer)
+$('confirmBox').onchange=()=>$('approve').disabled=!$('confirmBox').checked
+$('consult').ondragstart=e=>e.dataTransfer.setData('text/plain','Use Perplexity Portable Computer Local offline. Run ~/Projects/PortableBroadcast/go '+draftId+' and follow its brief. Check the cited pages against proposed requirements. Report exclusions or conflicts using advise. Do not approve or render.')
+$('file').onchange=async()=>{
+ clearInterval(timer)
+ const f=$('file').files[0];if(!f)return
+ $('editor').hidden=true;$('readout').textContent='Reading pages locally…';$('file').disabled=true
+ try{
+ if(f.size>20000000)throw Error('Select a PDF up to 20 MB.')
+ const r=await(await fetch('learn',{method:'POST',headers:{'Content-Type':'application/pdf'},body:f})).json()
+ if(r.error)throw Error(r.error)
+ draftId=r.id;selectors={};$('rules').replaceChildren()
+ $('confirmBox').checked=false;$('approve').disabled=true
+ $('titleBox').value=f.name.replace(/\.pdf$/i,'').replace(/[^\p{L}\p{N} .()_-]/gu,' ').slice(0,60)
+ const entries=Object.entries(r.hits)
+ if(!entries.length)throw Error('No supported text rules found. Supply a searchable PDF or review manually.')
+ const limited=r.blank||entries.some(([,x])=>x.length>1)
+ $('readout').textContent=entries.length+' proposed fields · '+r.sha.slice(0,12)+(limited?' · QC only — conflicting options or unreadable pages':' · Repair availability depends on the approved targets and master.')
+ for(const [key,items] of entries){
+   const tr=add($('rules'),'tr','');add(tr,'td',key)
+   const select=selectors[key]=add(add(tr,'td',''),'select','')
+   select.add(new Option('Skip',''))
+   items.forEach((item,i)=>select.add(new Option(item.value,i)))
+   select.value=items.length===1?'0':''
+   select.onchange=()=>{$('confirmBox').checked=false;$('approve').disabled=true}
+   const td=add(tr,'td','')
+   for(const item of items){const line=add(td,'div','');const a=add(line,'a','p. '+item.page);a.href='draft.pdf#page='+item.page;a.target='_blank';a.rel='noreferrer';line.append(' '+item.quote)}
+ }
+ $('editor').hidden=false;$('advice').textContent='Optional agent review · Drag the task to Local and send. Advice appears here.'
+ timer=setInterval(async()=>{try{const answer=await send('advice',{id:draftId});if(answer.text)$('advice').textContent=answer.text}catch(e){clearInterval(timer);$('advice').textContent=e.message}},2500)
+ }catch(e){$('readout').textContent=e.message}finally{$('file').disabled=false}
+}
+$('approve').onclick=async()=>{
+ $('approve').disabled=true;clearInterval(timer)
+ try{
+ const choices={}
+ for(const [k,s] of Object.entries(selectors))if(s.value!=='')choices[k]=Number(s.value)
+ const {key}=await send('approve',{id:draftId,title:$('titleBox').value,choices,confirmed:$('confirmBox').checked})
+ await destinations();$('profile').value=key;$('learnBox').close();await action('rescan')
+ }catch(e){$('readout').textContent=e.message;$('approve').disabled=false}
+}
+const quick=local&&new URLSearchParams(location.search).has('quick')
+$('restart').hidden=!local
+$('advanced').hidden=!quick
+if(quick){document.body.classList.add('quick');filter='issues';$('issues').classList.add('on');$('all').classList.remove('on')}
+$('advanced').onclick=()=>document.body.classList.toggle('advanced')
+function nextAction(r){
+ if(r.check==='Active duration'&&r.status==='FAIL')return 'Return to the timeline and export the required active length. Check the first and last program frames.'
+ const tips={
+ 'Stored raster':'Re-export at the requested dimensions. Check framing and avoid stretching.',
+ 'Video codec':'Transcode from the best source using the requested codec and profile.',
+ 'Frame rate':'Conform the timeline to the target cadence and review motion and sync.',
+ 'Audio layout':'Check channel mapping and request the correct mix or stems.',
+ 'Scan':'Verify progressive or interlaced delivery and field order on motion.',
+ 'Wrapper':'Rewrap only if both codecs are compatible with the requested container.',
+ 'Sample rate':'Resample from the original audio and check sync.',
+ 'Audio codec':'Encode from the original mix in the specified format.',
+ 'PCM depth':'Export PCM at the requested bit depth and check dithering.',
+ 'Program loudness':'Measure integrated loudness after gain. Check true peak before export.'}
+ return r.action==='Review with editor'?(tips[r.check]||r.action):r.action
+}
 function draw(){
  const before=d.before.rows,after=d.after?.rows||before,all=[...new Set([...before,...after].map(r=>r.check))]
  const total=(rs,s)=>rs.filter(x=>x.status===s).length
  $('case').textContent=d.case+' · '+d.before.sha256.slice(0,12)
  $('name').textContent=d.before.file;$('source').textContent=d.title+(d.profile==='demo'?'  /  Fictional specification · Training only':'  /  Supplied revision only · Confirm currency with recipient')
  $('kpis').replaceChildren()
- for(const [title,value,c] of [['Original failures',total(before,'FAIL'),'FAIL'],['Remaining failures',total(after,'FAIL'),total(after,'FAIL')?'FAIL':'PASS'],['Manual checks',total(after,'REVIEW'),'REVIEW'],['Delivery status',d.after?'Candidate only':'Preflight','']]){
+ for(const [title,value,c] of [['Original failures',total(before,'FAIL'),'FAIL'],['Remaining failures',total(after,'FAIL'),total(after,'FAIL')?'FAIL':'PASS'],['Manual checks',total(after,'REVIEW'),'REVIEW'],['Delivery status',total(after,'FAIL')?(d.can_patch&&!d.review?'Repair available':'QC failed'):'Human review','']]){
  let box=add($('kpis'),'article','');add(box,'small',title);add(box,'strong',value,c)}
+ const fails=total(after,'FAIL'),manual=total(after,'REVIEW'),fixedCount=before.filter(x=>x.status==='FAIL'&&after.some(y=>y.check===x.check&&y.status==='PASS')).length
+ const failed=after.filter(x=>x.status==='FAIL')
+ const first=failed.find(x=>x.action!=='Patch copy and remeasure')||failed[0]
+ $('lead').textContent=d.failure?'RENDER FAILED':first?'NEXT STEP':'HUMAN REVIEW REQUIRED'
+ $('solution').textContent=first?first.check+' · '+nextAction(first):'Verify active program boundaries, picture and sound before delivery.'
+ $('summary').textContent=d.measurements?.summary||((d.after?fixedCount+' fixed · ':'')+fails+' failed · '+manual+' to review')
+ $('patch').textContent='Fix a copy & verify →'
+ $('download').textContent=fails?'Download candidate · QC pending ↓':'Download verified copy · Review pending ↓'
+ $('task').textContent='⠿ Perplexity Local · Drag to review'
  $('body').replaceChildren()
  for(const name of all){
    let old=before.find(r=>r.check===name),now=after.find(r=>r.check===name),r=now||old,ok=old?.status==='FAIL'&&now?.status==='PASS'
@@ -31,15 +134,25 @@ function draw(){
    add(tr,'td',d.after?now?.actual||'—':'—',d.after?now?.status:'')
    add(tr,'td',ok?'FIXED':now?.status||'REVIEW',now?.status||'REVIEW')
    const a=add(add(tr,'td',''),'a','p. '+r.page+' ↗');a.href=pdf()+'#page='+r.page;a.target='_blank';a.rel='noreferrer'
-   add(tr,'td',now?.action||'Review original')
+   if(r.quote)a.title=r.quote;add(tr,'td',now?nextAction(now):'Review original')
+ }
+ if(!$('body').childElementCount){
+   const cell=add(add($('body'),'tr',''),'td',filter==='fixed'?'No fixes recorded yet.':'No open flags in the selected checks.');cell.colSpan=7
  }
  $('live').hidden=!local;$('pdf').href=pdf();$('hash').textContent='Spec SHA-256 · '+d.pdf
- $('patch').hidden=!local||!d.can_patch||!!d.review;$('download').hidden=!d.after
+ $('patch').hidden=!local||d.agent_task||!d.can_patch||!!d.review;$('download').hidden=!d.after
  $('download').href=local?'candidate.mov':d.candidate||'#'
- $('task').hidden=!!d.review
- $('reason').textContent=d.review?.reason||'No recommendation recorded. Drag the task to Local for an independent review.'
+ $('task').hidden=d.agent_task||!!d.review
+ $('reason').textContent=d.review?.reason||'Optional · Drag the task into Perplexity Local and send it once. Its recommendation will appear here.'
+ if(d.agent_task){
+   $('reason').textContent=d.review?.reason||'Waiting for the agent to finish. Follow the task in the original tab.'
+   if(d.review)$('lead').textContent='RECORDED RECOMMENDATION · HUMAN REVIEW'
+   if(d.review)$('solution').textContent=d.measurements?d.review.reason:'Historical review · Use the measured counts above. Confirm editorial decisions manually.'
+   if(d.review)$('reason').textContent=d.measurements?'Review recorded · No automatic clearance.':'Archived agent note · Counts may differ from the measured report.\n'+d.review.reason
+ }
  $('note').textContent=(d.failure?'Failed: '+d.failure+'\n':'')+(d.notes||d.plan).join(' · ')
 }
+if(d.profile.startsWith('custom-'))$('profile').add(new Option(d.title+' · '+d.profile.slice(-5),d.profile))
 $('profile').value=d.profile
 for(let k of ['all','issues','fixed'])$(k).onclick=()=>{filter=k;for(let id of ['all','issues','fixed'])$(id).classList.toggle('on',id===k);draw()}
 $('task').ondragstart=e=>e.dataTransfer.setData('text/plain','Use Perplexity Portable Computer Local offline. Run ~/Projects/PortableBroadcast/go '+d.case+' and follow the brief. Inspect the flags and check the cited PDF pages. '+(d.after?'Inspect the existing candidate too. Do not claim you rendered it.':'Choose whether to patch a separate copy and recheck.')+' Record one English recommendation. Keep sources read-only. Use only go. No certification.')
@@ -49,7 +162,7 @@ async function action(op){
  try{
  const r=await(await fetch(op,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({profile:$('profile').value})})).json()
  if(r.error)throw Error(r.error)
- if(op!=='patch')location.href='../'+r.case+'/index.html'
+ if(op!=='patch')location.href='../'+r.case+'/index.html'+(quick?'?quick':'')
  else{d=r;draw();$('msg').textContent='Rechecked · Source unchanged'}
  }catch(e){$('msg').textContent=e.message}finally{busy=false}
 }

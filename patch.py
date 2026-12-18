@@ -5,7 +5,9 @@ def plan(src,key,report):
     info=probe(src);v=next(t for t in info['streams'] if t['codec_type']=='video')
     tracks=[t for t in info['streams'] if t['codec_type']=='audio']
     if len(tracks)!=1 or tracks[0]['channels']!=2:raise ValueError('Automatic patch requires a single approved stereo pair')
-    if any(t['codec_type'] not in ('video','audio') for t in info['streams']):raise ValueError('Ancillary tracks require manual conform')
+    extras=[t for t in info['streams'] if t['codec_type'] not in ('video','audio')]
+    if extras and not (key.startswith('custom-') and all(t['codec_type']=='data' and t.get('codec_tag_string')=='rtmd' for t in extras)):
+        raise ValueError('Unrecognized ancillary tracks require manual conform')
     if v.get('color_transfer') in ('smpte2084','arib-std-b67') or any(t.get('rotation') for t in v.get('side_data_list',[])):raise ValueError('HDR or rotation requires manual color and geometry review')
     if any(abs(float(t.get('start_time',0)))>.001 for t in [v,*tracks]):raise ValueError('Nonzero start. Preserve time offsets in editorial conform')
     if not any(x['status']=='FAIL' for x in report['rows']):raise ValueError('No failed checks to patch')
@@ -18,6 +20,9 @@ def plan(src,key,report):
         times=cmd(['ffprobe','-v','error','-select_streams','v:0','-show_entries','frame=best_effort_timestamp_time','-of','csv=p=0',str(src)])
         pts=[float(x.split(',')[0]) for x in times.splitlines() if x.split(',')[0]]
         video_ok=bool(pts) and all(abs(t-i/float(fps))<.0001 for i,t in enumerate(pts)) and (not is60 or len(pts)%2==0)
+    if key.startswith('custom-'):
+        from learning import custom_plan
+        return custom_plan(key,report,options,v,tracks,video_ok,is60,native)
     video_fail=any(x['status']=='FAIL' and x['check'] in ('Video codec','Stored raster','Frame rate','Decoded field flags','Chroma','Video rate') for x in report['rows'])
     if video_ok and video_fail:
         az=key=='azteca';width=1920 if az else 1280
@@ -67,11 +72,23 @@ def patch(src,key,before,out,seconds=None):
     if sha(src)!=before['sha256']:raise ValueError('Source changed during render')
     result=check(dst,key,seconds)
     for issue in before['rows']:
-        if issue['check']=='Source quality' and not any(x['check']=='Source quality' for x in result['rows']):result['rows'].append(issue)
+        if issue['check']=='Audio layout' and issue['status']=='REVIEW':
+            for row in result['rows']:
+                if row['check']=='Audio layout' and row['status']=='PASS':
+                    row.update(status='REVIEW',actual='2 channels · verify original L/R',action='Audition the original pair. Output tags do not prove the mix.')
+        if issue['check'] in ('Source quality','Camera metadata','Scan evidence') and not any(x['check']=='Source quality' for x in result['rows']):result['rows'].append(issue)
     old,new=probe(src),probe(dst)
     def duration(info,kind):
         s=next(t for t in info['streams'] if t['codec_type']==kind)
         return float(s.get('duration',info['format']['duration']))
+    if any('original cadence' in note for note in notes):
+        def pts(movie):
+            data=cmd(['ffprobe','-v','error','-select_streams','v:0','-show_entries','packet=pts_time','-of','csv=p=0',str(movie)])
+            return sorted(float(line.split(',')[0]) for line in data.splitlines() if line)
+        a,b=pts(src),pts(dst)
+        if not a or len(a)!=len(b) or any(abs(i-j)>.0001 for i,j in zip(a,b)):
+            raise ValueError('Video timestamp mismatch. Reject candidate.')
+        notes.append(f'{len(a)} presentation timestamps preserved within 0.1 ms')
     for kind,limit in [('video',.002),('audio',.03)]:
         delta=duration(new,kind)-duration(old,kind)
         if abs(delta)>limit:raise ValueError(f'{kind} duration drift {delta:.6f}s. Reject candidate.')

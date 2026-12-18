@@ -37,6 +37,9 @@ def check(path,key,seconds=None):
     audio=[t for t in p['streams'] if t['codec_type']=='audio']
     if len(vlist)!=1:raise ValueError('Requires exactly one video stream')
     v=vlist[0];az=key=='azteca';ine=key in ('ine','demo');tv=key=='televisa';rtc=key=='rtc'
+    if key.startswith('custom-'):
+        from learning import inspect_custom
+        return inspect_custom(path,key,p,v,audio)
     page=PROFILES[key][2];rows=[]
     def row(label,actual,target,ok=None,ref=page,action='Review with production'):
         rows.append(dict(check=label,actual=str(actual),target=target,status='REVIEW' if ok is None else ('PASS' if ok else 'FAIL'),page=1 if key=='demo' else ref,action='Keep' if ok else action))

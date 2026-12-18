@@ -29,6 +29,9 @@ def bind(path):
     (DB/'inventory.json').write_text(json.dumps(items,indent=2))
     return items
 def document(key):
+    if key.startswith('custom-'):
+        from learning import profile
+        return DB/profile(key)['id']/'source.pdf'
     if key not in PROFILES:raise ValueError('Unknown destination')
     f=DB/(key+'.pdf')
     if key=='demo' and not f.exists():

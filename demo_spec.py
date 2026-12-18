@@ -1,6 +1,6 @@
 """Deterministic original test sheet for an offline, document-bound demo."""
-def demo_bytes():
-    lines = [
+def demo_bytes(custom=None):
+    lines = custom or [
         'STUDIO TEST   /   HD SPOT                                      01',
         'Fictional training specification. For software testing only.',
         '',
@@ -41,3 +41,9 @@ def demo_bytes():
     pdf += b'xref\n0 6\n0000000000 65535 f \n'
     pdf += b''.join(b'%010d 00000 n \n'%n for n in offsets)
     return pdf + b'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n'%pos
+
+def training_bytes():
+    return demo_bytes(['CHANNEL 8   /   TRAINING ONLY','Requisitos de entrega',
+        'Contenedor MOV. Video ProRes 422 HQ.','1280x720 progresivo, 59.94 fps.',
+        'Audio PCM 16 bits, 48 kHz, stereo.','Integrated -23 LUFS +/- 1.',
+        'Spot 30 segundos.'])
