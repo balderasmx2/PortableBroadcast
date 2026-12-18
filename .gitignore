@@ -1,0 +1,5 @@
+runs/
+private/
+*.zip
+*.pdf
+__pycache__/
